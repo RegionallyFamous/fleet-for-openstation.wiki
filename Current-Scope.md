@@ -5,59 +5,51 @@ Fleet for OpenStation is an early feature-plugin preview. Its first job is to pr
 ## Included now
 
 - One WordPress install acts as the Fleet hub.
-- OpenStation sites connect through OAuth Authorization Code with PKCE.
-- Access tokens are short-lived; refresh tokens rotate and expire.
-- Connections and encrypted credentials are stored per hub user.
-- Managed sites and hubs can both revoke OAuth grants.
-- A Core Application Password can bootstrap an OpenStation installation when OAuth is not available yet.
+- Managed sites connect through WordPress Core's native Application Password approval.
+- Fleet never asks for a normal WordPress password and encrypts each integration credential on the hub.
+- Approval returns to a visible setup screen that installs or activates OpenStation automatically.
+- Reconnecting an existing site does not create a duplicate credential.
 - Fleet detects missing, inactive, active, and network-active OpenStation installs.
-- Fleet installs or activates OpenStation through the Core Plugins REST API.
-- A selected-site workspace stays in the current OpenStation window.
-- Dedicated views manage common content, plugin, and site-setting operations.
-- The Full API console can use any REST route available to the approved account, including plugin routes.
-- Pretty and plain WordPress REST URLs are supported.
-- Path-based multisite siblings can connect without letting the hub connect to itself.
-- The Fleet window is centered and capped at 1040 × 760 instead of opening full width.
+- Every selected site opens in its own stable, bounded OpenStation window, allowing multiple remote sites to stay open together.
+- Fleet Inbox combines pending comments, drafts, posts awaiting review, scheduled posts, connection problems, and Core Site Health findings from connected sites.
+- Live fleet search finds content, media, comments, and users across as many as 25 matching sites at once, with optional client scoping for larger fleets.
+- Client workspaces open every site assigned to a client as a persistent set of OpenStation windows.
+- Capability-aware views manage posts, pages, comments, media, plugins, users, and common site settings.
+- Media uploads and WordPress.org plugin installation are supported.
+- The live Explorer catalogs every advertised Core and plugin REST route and can use any method allowed to the approving account.
+- Agency metadata includes client, tags, plan status, private notes, and favorites, with search and filters.
+- An attention queue combines connection problems, OpenStation status, Core Site Health, and available WordPress version information.
+- Safe bulk actions check selected sites or install and activate OpenStation on them.
+- A private activity history records connection and management actions.
+- Core cron refreshes sites every 15 minutes while spacing heavier Site Health checks.
+- Pretty and plain WordPress REST URLs and path-based multisite siblings are supported.
 
-## Not included yet
+Fleet-wide reads use the existing WordPress Core collection routes. When the managed site advertises Core's `/batch/v1` controller, Fleet combines those reads into one authenticated request; otherwise, it calls the same Core routes individually. Neither path requires a Fleet endpoint on the managed site.
 
-- Bulk actions across sites
-- Background jobs, schedules, or alerts
-- Backups or restores
+## Deliberately outside Fleet
+
+- Backups and restores
 - Uptime monitoring
-- Security scanning
-- Site Health aggregation
-- Client reports
-- Team-shared credentials or site lists
-- Interactive sign-in to a managed site's wp-admin
+- Malware or vulnerability scanning
+- A shared credential vault
+- Interactive sign-in to another site's wp-admin
 - Private-network or localhost production targets
 - A hosted control plane
 - A target-site Fleet agent
-- Dedicated polished interfaces for every Core or plugin REST route
+- Management for features that expose no REST API
 
-The API console exposes what the WordPress API supports; it does not manufacture API support for features that have none.
+## The installation loop
 
-## Why this preview stays focused
+1. An agency installs OpenStation and Fleet on one hub.
+2. The agency enters a client site's URL.
+3. WordPress shows its native approval screen.
+4. Fleet installs and activates OpenStation automatically.
+5. The client site opens immediately as a named, manageable OpenStation window beside the hub.
 
-WordPress Core already provides capabilities, HTTP requests, plugin installation, REST controllers, and a bootstrap credential. OpenStation adds the narrower piece Core does not provide: a Fleet-specific OAuth server with short-lived, rotating credentials.
-
-That is enough to test the product loop:
-
-1. An agency installs OpenStation and Fleet on a hub.
-2. The agency connects a client site.
-3. Fleet detects that OpenStation is missing.
-4. The agency installs it with one button.
-5. The agency reconnects through OpenStation OAuth.
-6. OpenStation gains another active installation and the site becomes manageable from Fleet.
-
-The next feature should come from observed agency pain, not from a speculative maintenance-platform checklist.
+The connection itself stays useful even if the host blocks automatic plugin installation. Fleet preserves it and offers a retry without another approval.
 
 ## Graduation into OpenStation core
 
-The intended long-term split is:
-
-- OpenStation core owns the managed-site OAuth server and, after validation, the Fleet user experience.
-- WordPress Core remains responsible for users, capabilities, safe HTTP, REST routes, and plugin operations.
-- The feature plugin remains the test boundary until the workflow is stable enough to graduate.
+The feature plugin remains the test boundary while the workflow changes quickly. Its user experience may later graduate into OpenStation core, but Fleet does not require changes, branches, or pull requests in OpenStation to work today. WordPress Core remains responsible for users, capabilities, safe HTTP, credentials, REST routes, and plugin operations.
 
 No compatibility promise has been made for the preview's internal storage shape or private PHP identifiers.

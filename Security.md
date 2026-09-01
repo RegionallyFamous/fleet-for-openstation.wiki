@@ -1,73 +1,58 @@
 # Security
 
-Fleet prefers an OpenStation OAuth connection. It never asks for, receives, or stores a person's normal WordPress password.
+Fleet uses WordPress Core Application Passwords. It never asks for, receives, or stores a person's normal WordPress sign-in password.
 
-## Authority and scope
+## Authority and permissions
 
-The OAuth scope is `site:manage`: Fleet may call the WordPress REST API as the user who approved the connection. It is deliberately broad and described as **Full API access** on the consent screen.
+An Application Password authenticates as the WordPress user who approved it. It does not bypass WordPress: every Core and plugin REST route still runs its normal permission callback, capability checks, validation, and sanitization.
 
-That scope does not bypass WordPress. Every Core and plugin route still runs its normal `permission_callback`, capability checks, validation, and sanitization. Because Fleet is intended for whole-site management, OpenStation requires `manage_options` to approve a connection.
+Fleet is intended for whole-site administration, including installing OpenStation. Connect while signed into an administrator account that has the capabilities required for the work Fleet should perform. Use a less-privileged account only when a deliberately smaller API surface is desired.
 
-## Authorization request protection
+## Approval protection
 
-- Authorization Code flow with PKCE S256 is mandatory.
-- Fleet generates a high-entropy verifier and stores it encrypted only for the pending request.
-- `state` binds the browser return to the initiating hub user and request.
-- The callback checks the RFC 9207 `iss` response against the discovered issuer.
-- The first approval binds a UUID client id to an exact HTTPS callback URI; later requests must match byte-for-byte.
-- Authorization codes are single-use, expire after five minutes, and are bound to the client, callback, and PKCE challenge.
-- Metadata and all OAuth endpoints must share the managed site's HTTPS origin.
-
-## Token lifecycle
-
-- Access tokens expire after 15 minutes.
-- Refresh tokens rotate on every use.
-- Refresh tokens expire after 30 days of inactivity and after 90 days absolutely.
-- Reusing an old refresh token revokes the entire token family.
-- Token and revocation responses use `Cache-Control: no-store`.
-
-The managed site stores SHA-256 hashes, not plaintext bearer tokens. Its grant record includes the client, approving user, exact redirect URI, timestamps, scope, expiry, and revocation state.
+- Fleet discovers the authorization endpoint from the target's WordPress REST index.
+- The endpoint must share the target site's HTTPS origin.
+- A random state UUID and WordPress nonce bind the callback to the initiating hub user and attempt.
+- Pending attempts expire after ten minutes and are consumed once.
+- The callback rejects a different returned site origin, missing username, missing credential, rejection, or failed introspection.
+- Reconnecting an existing site reuses its record instead of creating another Application Password.
 
 ## Storage on the hub
 
-Connections belong to the current hub user and are stored in user meta. OAuth access and refresh tokens are encrypted with sodium secret-box encryption. Fleet derives the encryption key from the hub's WordPress authentication salt.
+Connections belong to the current hub user and are stored in user meta. Application Passwords are encrypted with sodium secret-box encryption. Fleet derives the encryption key from the hub's WordPress authentication salt.
 
 Changing that salt makes stored credentials unreadable; reconnect affected sites after a salt rotation. Fleet loads WordPress's bundled sodium compatibility layer when the PHP extension is unavailable and refuses to save a secret if encryption cannot be provided.
 
-The API console retains its latest sanitized result in a short-lived per-user transient only long enough to display it and limits the stored response size. It never stores or displays authorization headers.
+Fleet stores the credential's UUID separately so it can revoke that exact Application Password. Activity history never includes credentials. The Explorer retains its latest sanitized result in a short-lived per-user transient, limits its size, and never displays authorization headers.
 
 ## Request boundary
 
 - Hub and managed site must use HTTPS.
 - Target URLs cannot contain embedded credentials, query strings, or fragments.
 - Remote calls use WordPress safe HTTP functions and keep unsafe-URL rejection enabled.
-- Fleet is limited to publicly reachable production targets; it does not weaken Core's SSRF protections for private or loopback addresses.
-- OAuth discovery endpoints must share the target site's origin.
-- API-console routes are resolved only beneath the already-discovered REST root; they cannot select a new host.
-- Fleet blocks the hub from connecting to itself while allowing path-based multisite siblings on the same host.
+- Fleet does not weaken Core's SSRF protections for private or loopback production targets.
+- Explorer routes are resolved only beneath the discovered REST root; they cannot select another host.
+- Fleet blocks the hub from connecting to itself while allowing path-based multisite siblings.
+- Uploaded media is limited to supported image, audio, video, and PDF MIME types and 10 MB.
 
-## Local hub authorization
+## Fleet-wide reads
 
-Only hub users with `manage_options` can open Fleet or submit actions. Every local mutation uses a WordPress nonce. Notice messages use fixed codes rather than arbitrary query-string content.
+Inbox and Search make authenticated reads against existing WordPress Core routes. Core's batch controller is used when available, but it does not grant extra access: every subrequest still runs the same permission checks as a direct request. Fleet falls back to those direct Core requests when batch support is absent.
+
+Fleet-wide results stay inside the current hub user's session and connections. Client names, tags, notes, favorites, and workspace groupings are hub-owned metadata; they are not written to managed sites. Activity history records the action and outcome without response bodies or credentials.
+
+## Hub actions
+
+Only hub users with `manage_options` can open Fleet or submit management actions. Every form mutation uses a WordPress nonce. The post-approval setup request uses a site-specific AJAX nonce. Notice messages come from fixed codes rather than arbitrary query-string content.
 
 ## Revocation
 
-An OAuth grant can be revoked by:
+Disconnect deletes the exact remote Application Password UUID before Fleet removes its local record. If revocation fails, the site remains in Fleet so the manager can retry.
 
-- disconnecting the site from Fleet;
-- the approving user or an administrator under **Users → Profile → Fleet connections**;
-- changing the approving user's password;
-- deleting that user; or
-- replaying an older refresh token.
-
-Disconnect removes the local record only after the managed site confirms revocation. The revocation endpoint returns success for unknown tokens so it cannot be used as a token oracle.
-
-## Application Password bootstrap
-
-If OpenStation is absent, Fleet can temporarily use a named WordPress Application Password to reach the Core Plugins API. The password is encrypted with the same hub storage, acts as the approving WordPress user, and is individually revocable. Disconnect and reconnect after OpenStation is active to replace the bootstrap connection with OAuth.
+The approving user or a managed-site administrator can also revoke **Fleet for OpenStation on _hub-domain_** under **Users → Profile → Application Passwords**. Fleet will then receive 401 responses until the site is reconnected.
 
 ## Uninstall and support reports
 
-Plugin uninstall cannot reliably contact every managed site. Disconnect sites first. If Fleet was removed while a grant remained, revoke it from the managed user's profile.
+Plugin uninstall cannot reliably contact every managed site. Disconnect sites first. If Fleet was removed while a credential remained, revoke it from the managed user's profile.
 
-Never log, paste, or include access tokens, refresh tokens, Application Passwords, authorization headers, callback URLs, salts, or ordinary login passwords in issue reports.
+Never log, paste, or include Application Passwords, authorization headers, callback URLs, WordPress salts, or ordinary login passwords in issue reports.
