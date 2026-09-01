@@ -2,72 +2,71 @@
 
 ## Fleet says the hub must use HTTPS
 
-WordPress will only return an Application Password to a secure callback. Serve the hub over HTTPS and make sure **Settings → General** uses its HTTPS address.
+OAuth redirects and the Application Password bootstrap both require a secure callback. Serve the hub over HTTPS and make sure **Settings → General** uses its HTTPS address.
 
-## Fleet cannot discover Application Passwords
+## Fleet cannot discover a secure connection
 
 Check the managed site:
 
-1. Open `https://example.com/wp-json/` in a browser.
-2. Confirm it returns the WordPress REST API index rather than a login page, firewall challenge, or 404.
-3. Confirm the site uses HTTPS.
-4. Check whether a security plugin or host has disabled Application Passwords.
-5. Look for an **Application Passwords** section under **Users → Profile**.
+1. Open `https://example.com/wp-json/` and confirm it returns the WordPress REST index.
+2. If OpenStation is active, confirm the root's `authentication` object contains `openstation-fleet-oauth`.
+3. Open `https://example.com/.well-known/oauth-authorization-server` and confirm it returns JSON metadata.
+4. Check for a firewall, login proxy, maintenance page, or security plugin intercepting either URL.
+5. Confirm **Settings → General** uses the site's public HTTPS address.
 
-Fleet also tries WordPress's plain-permalink REST form automatically.
+Fleet also tries WordPress's plain-permalink REST form automatically. If OpenStation is not installed, Fleet falls back to Core Application Password discovery.
 
-## Authorization succeeds, but Fleet cannot verify the credential
+## The OAuth approval returns to Fleet but does not connect
 
-The most common cause is a server or proxy stripping the HTTP `Authorization` header before it reaches WordPress.
+Fleet rejects the callback when state, issuer, code, callback URI, client id, or PKCE verification fails. Start a new connection instead of reloading an old approval URL; the authorization code is single-use and expires after five minutes.
 
-Check the managed site's web server, reverse proxy, CDN, and security plugin configuration. A valid Application Password must reach the WordPress REST API through HTTP Basic Authentication.
+Also confirm the hub can make a server-to-server HTTPS request to the managed site's token endpoint. A browser being able to reach the site does not prove that the hub server can.
 
-WordPress may already have created the credential even though verification failed. Look for **Fleet for OpenStation on _hub-domain_** under **Users → Profile** and revoke the unused entry before trying again.
+## Fleet connects, then later says the token is invalid
 
-## Fleet connects, but reports a plugin-management error
+The access token should refresh automatically. Common reasons both tokens become unusable are:
 
-The approving user must be allowed to manage plugins. On a normal WordPress install, use an administrator. On multisite, network-only operations may require a super administrator.
+- the connection was revoked from the managed user's profile;
+- the approving user's password changed or the user was deleted;
+- the refresh token was idle for 30 days or reached its 90-day lifetime;
+- the hub's WordPress authentication salt changed, so its encrypted token cannot be opened; or
+- an old refresh token was replayed and OpenStation revoked the token family.
 
-Reconnect the site while signed in as the correct user.
+Disconnect any stale local entry if possible and create a new connection.
+
+## An API route returns 401 or 403
+
+OAuth authentication does not override route permissions. The approving WordPress account must have the capability required by that Core or plugin endpoint. Reconnect while signed into the intended administrator account, or change that account's role on the managed site.
+
+## An API route returns “no route”
+
+Open the managed site's REST index and confirm the namespace and route exist. A plugin may be inactive, may not expose that feature through REST, or may register a different route or method than expected. Fleet cannot remotely manage a feature with no API.
 
 ## OpenStation will not install
 
 Possible causes include:
 
-- The approving user cannot install or activate plugins.
-- WordPress cannot write to the plugins directory.
-- The server normally asks for FTP or SSH credentials during plugin installation.
-- WordPress.org is blocked from the managed server.
-- The managed site does not meet OpenStation's WordPress or PHP requirements.
-- A security policy blocks REST-based plugin installation.
+- the approving bootstrap user cannot install or activate plugins;
+- WordPress cannot write to the plugins directory;
+- the server requires interactive FTP or SSH credentials;
+- WordPress.org is blocked from the managed server;
+- the site does not meet OpenStation requirements; or
+- a security policy blocks REST-based plugin installation.
 
-Open the managed site's normal **Plugins → Add New Plugin** screen and try installing OpenStation there. The error shown by WordPress usually identifies the same underlying problem.
+Try installing OpenStation through the managed site's normal **Plugins → Add New Plugin** screen. WordPress usually shows the same underlying error more directly.
 
-## The stored credential cannot be read
+## Application Password authorization succeeds but Fleet cannot verify it
 
-The hub's WordPress authentication salt probably changed, or the stored value was damaged. Revoke the old Fleet Application Password on the managed site, remove the broken local connection after restoring access, and reconnect it.
+This applies only to the bootstrap path. A server, proxy, CDN, or security plugin may be stripping the HTTP `Authorization` header before it reaches WordPress. The credential may already exist even if Fleet verification failed; revoke the unused **Fleet for OpenStation on _hub-domain_** entry under **Users → Profile** before retrying.
 
 ## Disconnect fails
 
-Fleet removes a local connection only after the managed site confirms that its Application Password was revoked.
+Fleet removes the local connection only after the managed site confirms revocation. Make sure the site and REST API are reachable, then try again. You can revoke an OAuth connection directly under **Users → Profile → Fleet connections** on the managed site, but Fleet will still retain its local record until its disconnect request succeeds.
 
-Make sure the managed site is online and its REST API is reachable, then try again. If the site is gone permanently, revoke or remove the credential directly from its database or restored dashboard before clearing Fleet's local metadata.
+## A private or local production site will not connect
 
-## A private or local site will not connect
-
-This preview intentionally uses WordPress's safe HTTP API and rejects loopback, private-network, and otherwise unsafe destinations. Do not disable that protection in production.
-
-Public staging sites can be protected at the application level, but Fleet still needs access to the WordPress REST API and authorization screen.
+Fleet intentionally keeps WordPress's safe HTTP boundary and rejects loopback and private-network targets. Do not disable that protection in production. The repository's local Studio test setup uses a disposable, development-only override that is never shipped.
 
 ## Getting useful support
 
-Open a [GitHub issue](https://github.com/RegionallyFamous/fleet-for-openstation/issues) with:
-
-- What you expected and what happened
-- Hub WordPress and PHP versions
-- Managed-site WordPress and PHP versions
-- The fixed Fleet notice and sanitized site error
-- Whether `/wp-json/` works on the managed site
-- Whether ordinary plugin installation works there
-
-Never include an Application Password, authorization header, callback URL, WordPress salt, or normal login password.
+Open a [GitHub issue](https://github.com/RegionallyFamous/fleet-for-openstation/issues) with the expected result, actual result, both WordPress and PHP versions, HTTP status, fixed Fleet notice, and sanitized error. Never include tokens, passwords, authorization headers, callback URLs, WordPress salts, or private domains.
