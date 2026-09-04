@@ -1,83 +1,47 @@
 # Troubleshooting
 
-## Fleet says the hub must use HTTPS
+## Old UI
 
-The Application Password callback and every authenticated API request require HTTPS. Serve the hub over HTTPS and make sure **Settings → General** uses its HTTPS address.
+Verify Fleet's installed version, active plugin folder, and actual asset hashes. Reload the shell and clear relevant caches. Deterministic ZIP timestamps can confuse local OPcache when repeatedly extracting in place; restart that fixture's PHP or touch its deployed files.
 
-## Fleet cannot find secure approval
+## Framework missing
 
-Check the managed site:
+Fleet has no classic fallback. Install a verified App Framework build. A matching version string alone is not enough during experimental development.
 
-1. Open `https://example.com/wp-json/` and confirm it returns the WordPress REST index.
-2. In the index's `authentication` object, confirm `application-passwords` has an authorization endpoint.
-3. Confirm **Settings → General** uses the site's public HTTPS address.
-4. Check for a firewall, login proxy, maintenance page, or security plugin intercepting the REST index or authorization screen.
+## Password or connection problems
 
-Fleet also tries WordPress's plain-permalink REST form automatically.
+Sign-in happens on the managed WordPress site, not in Fleet. Review the domain and approve the separate Application Password.
 
-## Why is WordPress asking for a password?
+Check public HTTPS, the full subdirectory address, Core's `/?rest_route=/` index, Application Password support, firewalls, and Authorization-header forwarding. Private production addresses are intentionally blocked.
 
-Fleet is not asking for it. The browser has opened the managed site's own wp-admin. If you are not already signed in there, WordPress needs the normal login once before it can show its native connection approval screen. Fleet never receives that normal password.
+Start a fresh check after expiry and remain the same signed-in hub user. Do not share old callback URLs. Revoke an unused remote Fleet credential if verification failed after approval.
 
-After approval, WordPress generates a separate Application Password named **Fleet for OpenStation on _hub-domain_**. Subsequent Fleet requests use that credential without interactive logins.
+## Setup fails
 
-## Approval returns an error
+Approval is retained. Fix filesystem permissions, interactive FTP requirements, blocked WordPress.org access, administrator capabilities, or OpenStation requirements; retry **Finish setup**. Manual OpenStation installation is another option.
 
-Start a new connection rather than reloading an old authorization URL. Pending attempts expire after ten minutes and are consumed once. Confirm the hub remains signed in as the same user who started the attempt and that the callback still uses the hub's public HTTPS address.
+## 401, 403, or offline
 
-If Fleet says it could not verify the credential, a server, proxy, CDN, or security plugin may be stripping the HTTP `Authorization` header. The credential may already exist even though verification failed; revoke the unused Fleet entry under **Users → Profile → Application Passwords** before retrying.
+Use **Repair connection** for a revoked credential. A 403 may be a destination permission/security policy. Offline sites back off while other sites continue. Manual checks bypass the wait.
 
-## The setup progress screen stops
+Status checks verify authenticated administrator access, not just the public API index. Failed verification preserves the last cached inbox and enters backoff.
 
-Keep the window open while WordPress downloads OpenStation. A first WordPress.org download can take a moment. If the screen reports an error or the browser lost its connection, return to Fleet. The site card remains connected and offers **Finish OpenStation setup**, so approval does not need to be repeated.
+Repair keeps agency details. An old-password cleanup warning requires checking the managed user's Application Password list and revoking the obsolete entry.
 
-## OpenStation will not install
+## Local Studio health warnings
 
-Possible causes include:
+The demo server can report a ten-second loopback timeout when Core's Site Health test runs through authenticated REST, even when its WP-CLI loopback succeeds. Fleet keeps that reported warning visible; a green connection badge means authentication works, not that every Site Health probe passed. Check the same workflow on the production hosting matrix before treating local results as a hosting diagnosis.
 
-- the approving user cannot install or activate plugins;
-- WordPress cannot write to the plugins directory;
-- the server requires interactive FTP or SSH credentials;
-- WordPress.org is blocked from the managed server;
-- the site does not meet OpenStation requirements; or
-- a security policy blocks REST-based plugin installation.
+## Conflicts and uncertain saves
 
-Try installing OpenStation through the managed site's normal **Plugins → Add New Plugin** screen. WordPress usually shows the same underlying error more directly. Fleet can still manage API surfaces exposed by the connected WordPress site.
+Copy retained edits, reopen the current version, and reconcile. No automatic merge or remote lock is promised. After uncertain draft creation, search WordPress before making another. Unsaved source is not a durable autosave.
 
-## An API route returns 401 or 403
+## Missing/stale results
 
-Authentication does not override route permissions. The approving WordPress account must have the capability required by that Core or plugin endpoint.
+Apply collection filters again or return to page one. Fleet-wide Search reads a periodic encrypted index; Inbox/health are cached too. Quiet hubs need server-driven WP-Cron. Explorer cannot invent a missing endpoint or upload binary files.
 
-A 401 can also mean the Application Password was revoked on the managed site. Reconnect the site to create a new dedicated credential.
+## Disconnect and support
 
-## An API route returns “no route”
+A revocation failure retains the connection for repair/retry. Disconnect before uninstalling.
 
-Open the managed site's REST index and confirm the namespace and route exist. A plugin may be inactive, may not expose that feature through REST, or may register a different route or method than expected. Fleet cannot remotely manage a feature with no API.
-
-## Inbox looks stale or incomplete
-
-Select **Check now** for an immediate refresh. Inbox items depend on the approving account being allowed to read the corresponding comments and content statuses. A site can remain connected while one collection returns a permission error; Fleet shows that error with the affected Inbox group.
-
-Site Health checks are intentionally refreshed less often than connection and content checks. Use **Check now** when you need the latest result before acting.
-
-## Fleet search finds no results
-
-Search terms must contain at least two characters. Fleet searches only routes and objects the approving WordPress account can read. Confirm the item is visible to that account and that the corresponding Core REST collection is advertised by the managed site.
-
-A single search covers the first 25 matching connected sites. Choose a client to narrow a larger fleet. Fleet search does not index or copy site content onto the hub; it asks the connected sites live.
-
-## A client workspace is missing or opens the wrong group
-
-Open each site's **Agency** view and give sites for the same customer the exact same client name. Workspaces are built from that hub-owned field. Sites without a client name appear together under **Unassigned sites**.
-
-## Disconnect fails
-
-Fleet removes its local record only after the managed site confirms deletion of the exact Application Password. Make sure the site and REST API are reachable, then retry. You can revoke the named credential directly under **Users → Profile → Application Passwords**, but Fleet will retain its local record until its disconnect request succeeds.
-
-## A private or local production site will not connect
-
-Fleet intentionally keeps WordPress's safe HTTP boundary and rejects loopback and private-network targets. Do not disable that protection in production. The repository's disposable Studio test environment uses development-only host handling that is never shipped.
-
-## Getting useful support
-
-Open a [GitHub issue](https://github.com/RegionallyFamous/fleet-for-openstation/issues) with the expected result, actual result, both WordPress and PHP versions, HTTP status, fixed Fleet notice, and sanitized error. Never include credentials, authorization headers, callback URLs, WordPress salts, or private domains.
+Copy the redacted report from **Support** and describe steps/expected/actual results in a [GitHub issue](https://github.com/RegionallyFamous/fleet-for-openstation/issues). Exclude callback URLs, credentials, headers, salts, private content, and authorization screenshots.

@@ -1,72 +1,31 @@
 # Managing sites
 
-Fleet is designed around two levels: the hub shows what is happening across the fleet, and each managed-site window is where you do the work.
+## Publishing, recovery and saved views
 
-## The Fleet hub
+In Content, choose a discovered content type and apply search, status and date filters. **Saved work views** saves the applied filters under a name; using the same name replaces that view. Views are private to your hub account and site, survive reopening and credential repair, and can be removed without touching remote content. The date filter uses the site's week start and timezone, not the hub's.
 
-### All sites
+Draft saves are explicit. Publishing, scheduling, or changing an already published/scheduled item opens **Review before saving**. Verify the destination, time and before/after changes; **Keep editing** preserves your source. **Confirm and save** rechecks WordPress for conflicting edits. A changed field or expired review requires another review. Long source comparisons are shortened with an explicit notice; inspect the full editor source before confirming.
 
-The hub shows the connected-site manifest and network chart. Search by site, client, or notes; filter by client, tag, maintenance-plan status, or favorites; and check selected sites or install and activate OpenStation in bulk.
+For an existing item with revision support, open **Revision history**, choose **Compare revision**, then **Use this revision**. That loads supported title/content/excerpt fields into the editor only. Status, slug and date stay unchanged. Save explicitly when ready; this does not restore an entire site or replace backups. Opening history while you have unsaved typing asks whether to discard it first.
 
-Each site card shows its OpenStation state, recent check time, connection type, and attention count. Select **Manage** to open or focus that site's persistent window.
+REST-enabled custom content types appear only when the connected account can edit them and they expose title/editor support. Fleet checks custom controllers' writable schema before use. Internal design types, attachments, non-viewable types, unsupported controllers, and private fields are not made editable by discovery.
 
-### Fleet Inbox
+## Workspace overview
 
-Inbox combines work and health findings from every connected site:
+**Sites** shows cached status and opens named windows. **Inbox** combines editorial/moderation work and health findings. **Search** reads the encrypted incremental index. **Workspaces** groups exact client names and opens up to eight sites. **Activity** records outcomes. **Support** generates a redacted local report.
 
-- pending comments;
-- draft posts;
-- posts waiting for publication;
-- scheduled posts;
-- connection and OpenStation problems; and
-- WordPress Core Site Health findings.
+Each site window keeps its own title, tabs, filters, editor, and connection. Changing one does not retarget another or edit the hub's content.
 
-Fleet refreshes these counts during normal site checks and its 15-minute scheduled check. Use the site's manual check when you need a fresh reading immediately. Selecting a row opens the relevant screen in that site's window.
+## Posts and pages
 
-### Search
+In Content, choose Posts or Pages, search/filter, and use Previous/Next. Select a native table row to edit or start a draft.
 
-Search looks across existing WordPress Core content, page, media, comment, and user collections. Results are grouped by site and open in the correct remote workspace.
+The editor handles HTML and serialized WordPress block markup, not visual blocks. Save explicitly to WordPress. Schedule with a future UTC timestamp such as `2026-12-31T14:30:00`.
 
-A live search covers up to the first 25 matching sites. On a larger fleet, assign client names and narrow the search to one client to keep the request focused.
+A detected stale save keeps your submitted edits. Copy them, reopen WordPress's current version, and reconcile. There is no automatic merge or remote lock. After uncertain creation, search for the item before creating another.
 
-### Client workspaces
+Trash requires confirmation. To restore, filter Trash, open the item, select Draft or another valid status, and save. Keep independent backups.
 
-The **Agency** screen on each managed site stores a client name, tags, maintenance-plan status, private notes, and favorite status on the hub.
+Media edits existing metadata; Comments moderates; Plugins installs and changes activation; Users and Settings expose supported Core fields. Design reads block-theme resources. Explorer provides advanced JSON access to other advertised APIs.
 
-Workspaces groups sites by that client name. Select **Open workspace** to open or focus every site for the client as a separate OpenStation window. Existing windows keep their current screen and are not duplicated.
-
-### Activity
-
-Activity keeps a private, bounded history of Fleet connection and management actions for the current hub user. It records outcomes, not credentials or authorization headers.
-
-## Managed-site windows
-
-The window title, remote-context badge, and context strip identify the site receiving every action. Opening a second site creates another window; reopening the first focuses the window it already owns.
-
-Use **Fleet** at the top of a managed-site window to focus the hub without closing the site window.
-
-Fleet shows only the screens supported by the REST routes the site currently advertises:
-
-- **Overview** shows live site details, connection and health findings, and recent content.
-- **Content** updates post and page titles and publishing status, including drafts, pending work, and scheduled posts.
-- **Media** uploads supported files and updates Media Library titles, captions, alt text, and descriptions.
-- **Comments** approves, holds, marks as spam, or trashes comments.
-- **Plugins** installs plugins from WordPress.org and activates or deactivates installed plugins.
-- **Users** creates accounts and updates names, email addresses, and roles.
-- **Settings** changes common Core site identity, timezone, and date settings.
-- **Agency** stores client organization details on the hub only.
-- **Explorer** exposes the complete REST surface advertised by the selected site.
-
-## The API Explorer
-
-Explorer reads the site's live REST index, lists every Core and plugin route, shows supported HTTP methods, and accepts GET, POST, PUT, PATCH, or DELETE requests beneath that site's REST root.
-
-It is the path for WordPress features that do not yet have a dedicated Fleet screen, including exposed taxonomies, revisions, navigation, templates, template parts, blocks, widgets, global styles, fonts, themes, and plugin APIs.
-
-Explorer does not invent API support. Fleet cannot manage a feature that the site does not expose through REST, and every request still follows the approving WordPress account's normal capability checks.
-
-## What Fleet deliberately does not replace
-
-Fleet is a WordPress management workspace. It is not a backup or restore system, uptime monitor, malware scanner, vulnerability service, credential vault, or interactive remote wp-admin login.
-
-See [Current scope](Current-Scope) for the complete preview boundary.
+Agency notes and client organization stay on the hub. Use **Window actions → Repair connection** for revoked credentials and **Disconnect site** for removal. See [Scope](Current-Scope).

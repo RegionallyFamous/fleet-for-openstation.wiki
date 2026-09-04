@@ -1,0 +1,190 @@
+{
+  "started": "2026-09-04T13:38:29.939Z",
+  "topology": "30 independent WordPress SQLite installs; same local HTTPS origin, separate databases; one Studio PHP pool for targets, separate hub pool; not a WAN benchmark.",
+  "connections": [
+    {
+      "site": 1,
+      "approval_and_setup_ms": 13469
+    },
+    {
+      "site": 2,
+      "approval_and_setup_ms": 14616
+    },
+    {
+      "site": 3,
+      "approval_and_setup_ms": 14627
+    },
+    {
+      "site": 4,
+      "approval_and_setup_ms": 14803
+    },
+    {
+      "site": 5,
+      "approval_and_setup_ms": 15881
+    },
+    {
+      "site": 6,
+      "approval_and_setup_ms": 14814
+    },
+    {
+      "site": 7,
+      "approval_and_setup_ms": 14857
+    },
+    {
+      "site": 8,
+      "approval_and_setup_ms": 16064
+    },
+    {
+      "site": 9,
+      "approval_and_setup_ms": 18746
+    },
+    {
+      "site": 10,
+      "approval_and_setup_ms": 19020
+    },
+    {
+      "site": 11,
+      "approval_and_setup_ms": 18693
+    },
+    {
+      "site": 12,
+      "approval_and_setup_ms": 17961
+    },
+    {
+      "site": 13,
+      "approval_and_setup_ms": 18411
+    },
+    {
+      "site": 14,
+      "approval_and_setup_ms": 17201
+    },
+    {
+      "site": 15,
+      "approval_and_setup_ms": 17181
+    },
+    {
+      "site": 16,
+      "approval_and_setup_ms": 17061
+    },
+    {
+      "site": 17,
+      "approval_and_setup_ms": 18027
+    },
+    {
+      "site": 18,
+      "approval_and_setup_ms": 16906
+    },
+    {
+      "site": 19,
+      "approval_and_setup_ms": 17862
+    },
+    {
+      "site": 20,
+      "approval_and_setup_ms": 17954
+    },
+    {
+      "site": 21,
+      "approval_and_setup_ms": 19130
+    },
+    {
+      "site": 22,
+      "approval_and_setup_ms": 17059
+    },
+    {
+      "site": 23,
+      "approval_and_setup_ms": 16991
+    },
+    {
+      "site": 24,
+      "approval_and_setup_ms": 16985
+    },
+    {
+      "site": 25,
+      "approval_and_setup_ms": 29599
+    },
+    {
+      "site": 26,
+      "approval_and_setup_ms": 27366
+    },
+    {
+      "site": 27,
+      "approval_and_setup_ms": 20911
+    },
+    {
+      "site": 28,
+      "approval_and_setup_ms": 19550
+    },
+    {
+      "site": 29,
+      "approval_and_setup_ms": 17708
+    },
+    {
+      "site": 30,
+      "approval_and_setup_ms": 18120
+    }
+  ],
+  "checkpoints": [
+    {
+      "count": 10,
+      "hub_model_p50_ms": 0.22,
+      "hub_model_p95_ms": 0.37,
+      "hub_render_p50_ms": 468,
+      "hub_render_p95_ms": 1025,
+      "three_site_content_windows_ms": 4707,
+      "hub_remote_requests": 0,
+      "hub_model_bytes": 15474,
+      "peak_php_bytes": 70582272
+    },
+    {
+      "count": 20,
+      "hub_model_p50_ms": 0.41,
+      "hub_model_p95_ms": 0.53,
+      "hub_render_p50_ms": 291,
+      "hub_render_p95_ms": 904,
+      "three_site_content_windows_ms": 4641,
+      "hub_remote_requests": 0,
+      "hub_model_bytes": 29890,
+      "peak_php_bytes": 70582272
+    },
+    {
+      "count": 30,
+      "hub_model_p50_ms": 0.63,
+      "hub_model_p95_ms": 0.74,
+      "hub_render_p50_ms": 292,
+      "hub_render_p95_ms": 300,
+      "three_site_content_windows_ms": 3856,
+      "hub_remote_requests": 0,
+      "hub_model_bytes": 43690,
+      "peak_php_bytes": 70582272
+    }
+  ],
+  "faults": {
+    "unavailable": 2,
+    "revoked": 1,
+    "healthy": 27,
+    "backoff": 3,
+    "cron_runs_seconds": [
+      17.717
+    ]
+  },
+  "passed": true,
+  "versions": {
+    "fleet": "0.9.0-rc.1",
+    "wordpress": "7.1",
+    "cliPhp": "8.5.10"
+  },
+  "cleanup_errors": [],
+  "ended": "2026-09-04T13:54:41.135Z",
+  "previous_failures": [
+    {
+      "stage": "mixed failures and scheduled checks",
+      "type": "AssertionError"
+    },
+    {
+      "stage": "mixed failures and scheduled checks",
+      "type": "AssertionError"
+    }
+  ],
+  "evidence_note": "Connection checkpoints preceded the final authenticated-status fix; the failed fault phase was resumed on the same 30 connections after the fix. See Load-Testing.md for failures, limitations and verification.",
+  "final_candidate_zip_sha256": "34044d17d21ea827d3a8318ba62688629f12171edb30cbc36d9bff94403d6eef"
+}

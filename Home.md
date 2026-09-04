@@ -1,19 +1,21 @@
-# Fleet for OpenStation wiki
+# Fleet for OpenStation
 
-Fleet for OpenStation turns one OpenStation install into a working desktop for every WordPress site an agency manages. The [project README](https://github.com/RegionallyFamous/fleet-for-openstation#readme) explains the problem Fleet solves and what the experience feels like. This wiki holds setup instructions, operating guides, technical details, and contributor documentation.
+One desktop for the independent WordPress sites you manage. The [README](https://github.com/RegionallyFamous/fleet-for-openstation#readme) introduces the product; this wiki holds operating and technical details.
 
-## Start here
+- [Getting started](Getting-Started)
+- [0.9.0-rc.1 release record](Release-0.9.0-rc.1)
+- [Managing sites](Managing-Sites)
+- [Current scope](Current-Scope)
+- [Troubleshooting](Troubleshooting)
+- [Security](Security)
+- [Architecture](Architecture)
+- [Framework integration](Framework-Integration)
+- [Development](Development)
+- [Load testing](Load-Testing)
+- [Bug hunt — September 4, 2026](Bug-Hunt-2026-09-04)
+- [Proposed Core-only features](Feature-Backlog)
+- [Modern Core and publishing implementation](Modern-Core-and-Publishing)
+- [Visual review and screenshot evidence](Taste-Review)
+- [Launch checklist](Launch-Checklist)
 
-- [Getting started](Getting-Started) walks through installing Fleet, connecting the first site, reconnecting, and disconnecting.
-- [Managing sites](Managing-Sites) explains the fleet-wide Inbox, Search, client Workspaces, dedicated site windows, and Explorer.
-- [Current scope](Current-Scope) documents what the preview manages today and what remains outside Fleet.
-- [Security](Security) documents permissions, encrypted Application Password storage, request boundaries, and revocation.
-- [Troubleshooting](Troubleshooting) covers login prompts, connection, installation, API, and disconnection failures.
-- [Architecture](Architecture) explains hub and managed-site roles, Core approval, automatic OpenStation installation, and remote requests.
-- [Development](Development) covers repository layout, tests, packaging, and the two-site acceptance pass.
-
-## Product boundary
-
-Fleet is an experimental feature plugin whose user experience may graduate into OpenStation core after real-world validation. It works today without modifying OpenStation.
-
-The product stays WordPress-native. There is no hosted Fleet service, target-site Fleet agent, custom database table, or replacement permission system. WordPress Core supplies connection approval, credentials, HTTP safety, plugin installation, REST controllers, and capability enforcement. OpenStation supplies the hub's desktop window and is installed automatically on managed sites.
+Fleet is a hub-only App Framework plugin using Core APIs and Application Passwords. The launch candidate requires verified framework compatibility and a real-host pilot before general availability.

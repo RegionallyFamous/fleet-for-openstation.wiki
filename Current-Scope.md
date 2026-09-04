@@ -1,55 +1,28 @@
-# Current scope
+# What Fleet can manage
 
-Fleet for OpenStation is an early feature-plugin preview. Its first job is to prove a useful agency workflow that also puts OpenStation on more WordPress sites.
+This describes the launch candidate. Destination WordPress capabilities and advertised REST routes remain authoritative.
 
-## Included now
+| Area | Focused workflow | Boundary |
+|---|---|---|
+| Content | Search, paginate, save filters, create/edit source, review public/scheduled writes, compare/recover revisions, trash | Posts/pages plus editable, viewable REST-enabled types supporting title/editor and a standard writable schema; no visual block editor or featured-image picker |
+| Comments | Search/paginate and moderate | Not a complete discussion editor |
+| Media | Search/paginate and edit attachment metadata | No binary upload workflow |
+| Users | Search/paginate, create users, edit supported fields/roles | Destination permission checks apply |
+| Plugins | Inspect, install from WordPress.org, activate/deactivate | No universal update/rollback system |
+| Settings | Site identity, timezone, date/time, week start | Only exposed Core settings |
+| Design | Read block-theme resources | Advanced writes through Explorer, not the Site Editor |
+| Explorer | Advertised routes and JSON methods; confirm mutations | Size limits; no binary file transfer or new endpoints |
+| Agency | Client, tags, plan, notes, favorites | Private per hub user |
+| Fleet | Sites, Inbox, indexed Search, Workspaces, Activity, Support | Cached summaries, not continuous monitoring |
 
-- One WordPress install acts as the Fleet hub.
-- Managed sites connect through WordPress Core's native Application Password approval.
-- Fleet never asks for a normal WordPress password and encrypts each integration credential on the hub.
-- Approval returns to a visible setup screen that installs or activates OpenStation automatically.
-- Reconnecting an existing site does not create a duplicate credential.
-- Fleet detects missing, inactive, active, and network-active OpenStation installs.
-- Every selected site opens in its own stable, bounded OpenStation window, allowing multiple remote sites to stay open together.
-- Fleet Inbox combines pending comments, drafts, posts awaiting review, scheduled posts, connection problems, and Core Site Health findings from connected sites.
-- Live fleet search finds content, media, comments, and users across as many as 25 matching sites at once, with optional client scoping for larger fleets.
-- Client workspaces open every site assigned to a client as a persistent set of OpenStation windows.
-- Capability-aware views manage posts, pages, comments, media, plugins, users, and common site settings.
-- Media uploads and WordPress.org plugin installation are supported.
-- The live Explorer catalogs every advertised Core and plugin REST route and can use any method allowed to the approving account.
-- Agency metadata includes client, tags, plan status, private notes, and favorites, with search and filters.
-- An attention queue combines connection problems, OpenStation status, Core Site Health, and available WordPress version information.
-- Safe bulk actions check selected sites or install and activate OpenStation on them.
-- A private activity history records connection and management actions.
-- Core cron refreshes sites every 15 minutes while spacing heavier Site Health checks.
-- Pretty and plain WordPress REST URLs and path-based multisite siblings are supported.
+Content/media/comments/users load one page of 12 records. Full post/page source loads only when opened. Table sorting applies to the current page; search and pagination query WordPress.
 
-Fleet-wide reads use the existing WordPress Core collection routes. When the managed site advertises Core's `/batch/v1` controller, Fleet combines those reads into one authenticated request; otherwise, it calls the same Core routes individually. Neither path requires a Fleet endpoint on the managed site.
+Saved work views store only filter configuration, at most twelve per user/site. This-week filters use the destination's week start and named or fixed-offset timezone. Revision history loads twelve rows per page and selected source on demand; recovery loads title/content/supported excerpt into the editor, preserving status, date, slug, and the original conflict fingerprint. Public or scheduled writes require a ten-minute review bound to the exact fields, user, hub, and connection. This is not autosave or atomic rollback; Core still has no compare-and-swap write.
 
-## Deliberately outside Fleet
+Status becomes due after five minutes, metadata/search after one hour, and Site Health after six hours. WP-Cron is traffic-driven. Scheduled passes have an approximately 40-second budget and resume later; failures back off up to six hours. Manual checks bypass cadence and cost more.
 
-- Backups and restores
-- Uptime monitoring
-- Malware or vulnerability scanning
-- A shared credential vault
-- Interactive sign-in to another site's wp-admin
-- Private-network or localhost production targets
-- A hosted control plane
-- A target-site Fleet agent
-- Management for features that expose no REST API
+Incomplete health checks retain last-known findings, update only verified partial results, and show a stale/unverified warning. Attempt time is separate from last complete success; failed health checks become eligible to retry after five minutes. They do not erase findings or reset the successful-health timestamp.
 
-## The installation loop
+Search uses an encrypted incremental index on the hub, not a live request to every site per query. Workspaces open up to eight sites; larger groups remain available in Sites.
 
-1. An agency installs OpenStation and Fleet on one hub.
-2. The agency enters a client site's URL.
-3. WordPress shows its native approval screen.
-4. Fleet installs and activates OpenStation automatically.
-5. The client site opens immediately as a named, manageable OpenStation window beside the hub.
-
-The connection itself stays useful even if the host blocks automatic plugin installation. Fleet preserves it and offers a retry without another approval.
-
-## Graduation into OpenStation core
-
-The feature plugin remains the test boundary while the workflow changes quickly. Its user experience may later graduate into OpenStation core, but Fleet does not require changes, branches, or pull requests in OpenStation to work today. WordPress Core remains responsible for users, capabilities, safe HTTP, credentials, REST routes, and plugin operations.
-
-No compatibility promise has been made for the preview's internal storage shape or private PHP identifiers.
+No Fleet target agent/endpoints, OAuth server, hosted control plane, classic fallback, backups, malware scanning, uptime service, or functionality without an API is included. See [Load testing](Load-Testing) and [Launch checklist](Launch-Checklist).

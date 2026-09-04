@@ -1,58 +1,29 @@
 # Security
 
-Fleet uses WordPress Core Application Passwords. It never asks for, receives, or stores a person's normal WordPress sign-in password.
+The hub is privileged infrastructure. Only administrators with `manage_options` use Fleet; connections are owned per hub user. Destination capabilities apply to every request. Hidden controls are not the security boundary.
 
-## Authority and permissions
+## Credentials
 
-An Application Password authenticates as the WordPress user who approved it. It does not bypass WordPress: every Core and plugin REST route still runs its normal permission callback, capability checks, validation, and sanitization.
+Connections require an administrator. Application Passwords are revocable but **not scoped or expiring OAuth tokens**. Fleet never receives the normal login password. Its dedicated credential is sodium-encrypted using keys derived from WordPress secret material; a compromised hub with those secrets can act on connected sites.
 
-Fleet is intended for whole-site administration, including installing OpenStation. Connect while signed into an administrator account that has the capabilities required for the work Fleet should perform. Use a less-privileged account only when a deliberately smaller API surface is desired.
+Pending approval lasts ten minutes, belongs to one user, and is consumed once. Server-side records control the destination. The callback checks state/nonce/origin, introspection, and capabilities; its response disables caching/referrers.
 
-## Approval protection
+Core returns the password in the callback query string. Do not record full callback URLs in reverse-proxy logs, analytics, screenshots, or support reports. Configure infrastructure redaction. HTTPS/no-referrer cannot erase existing logs.
 
-- Fleet discovers the authorization endpoint from the target's WordPress REST index.
-- The endpoint must share the target site's HTTPS origin.
-- A random state UUID and WordPress nonce bind the callback to the initiating hub user and attempt.
-- Pending attempts expire after ten minutes and are consumed once.
-- The callback rejects a different returned site origin, missing username, missing credential, rejection, or failed introspection.
-- Reconnecting an existing site reuses its record instead of creating another Application Password.
+Repair verifies the new credential before replacing the old generation. Review old-password cleanup warnings. Disconnect revokes the exact UUID before local removal. Uninstall cannot guarantee remote revocation.
 
-## Storage on the hub
+## Requests and data
 
-Connections belong to the current hub user and are stored in user meta. Application Passwords are encrypted with sodium secret-box encryption. Fleet derives the encryption key from the hub's WordPress authentication salt.
+Production retains WordPress safe-HTTP/private-address protections and TLS validation. Authenticated requests stay within the connected origin; Explorer cannot select an arbitrary host. Timeouts and payload limits bound resource use.
 
-Changing that salt makes stored credentials unreadable; reconnect affected sites after a salt rotation. Fleet loads WordPress's bundled sodium compatibility layer when the PHP extension is unavailable and refuses to save a secret if encryption cannot be provided.
+Studio certificate/private-address/fault adapters are test-only and excluded from the ZIP.
 
-Fleet stores the credential's UUID separately so it can revoke that exact Application Password. Activity history never includes credentials. The Explorer retains its latest sanitized result in a short-lived per-user transient, limits its size, and never displays authorization headers.
+Search copies limited metadata to a separate encrypted hub index. Notes/activity are private per hub user. Encryption at rest does not protect against complete hub compromise.
 
-## Request boundary
+Fresh-read fingerprints detect stale edits but are not atomic remote locks. A one-day creation marker limits duplicate/uncertain replay; it cannot prove an interrupted destination request failed. Unsaved content is not crash-proof autosave.
 
-- Hub and managed site must use HTTPS.
-- Target URLs cannot contain embedded credentials, query strings, or fragments.
-- Remote calls use WordPress safe HTTP functions and keep unsafe-URL rejection enabled.
-- Fleet does not weaken Core's SSRF protections for private or loopback production targets.
-- Explorer routes are resolved only beneath the discovered REST root; they cannot select another host.
-- Fleet blocks the hub from connecting to itself while allowing path-based multisite siblings.
-- Uploaded media is limited to supported image, audio, video, and PDF MIME types and 10 MB.
+## Support
 
-## Fleet-wide reads
+Diagnostics use an allowlist of versions, flags, counts, and check state. No credentials, salts, cookies, URLs, site names, usernames, notes, content, or free-form remote errors are included. Nothing is submitted automatically.
 
-Inbox and Search make authenticated reads against existing WordPress Core routes. Core's batch controller is used when available, but it does not grant extra access: every subrequest still runs the same permission checks as a direct request. Fleet falls back to those direct Core requests when batch support is absent.
-
-Fleet-wide results stay inside the current hub user's session and connections. Client names, tags, notes, favorites, and workspace groupings are hub-owned metadata; they are not written to managed sites. Activity history records the action and outcome without response bodies or credentials.
-
-## Hub actions
-
-Only hub users with `manage_options` can open Fleet or submit management actions. Every form mutation uses a WordPress nonce. The post-approval setup request uses a site-specific AJAX nonce. Notice messages come from fixed codes rather than arbitrary query-string content.
-
-## Revocation
-
-Disconnect deletes the exact remote Application Password UUID before Fleet removes its local record. If revocation fails, the site remains in Fleet so the manager can retry.
-
-The approving user or a managed-site administrator can also revoke **Fleet for OpenStation on _hub-domain_** under **Users → Profile → Application Passwords**. Fleet will then receive 401 responses until the site is reconnected.
-
-## Uninstall and support reports
-
-Plugin uninstall cannot reliably contact every managed site. Disconnect sites first. If Fleet was removed while a credential remained, revoke it from the managed user's profile.
-
-Never log, paste, or include Application Passwords, authorization headers, callback URLs, WordPress salts, or ordinary login passwords in issue reports.
+Do not post sensitive security reports publicly. A private reporting channel and response owner must be confirmed before launch; see [Launch checklist](Launch-Checklist).
