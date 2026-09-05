@@ -8,7 +8,7 @@ The hub needs WordPress 7.1+, PHP 8.3+, sodium, HTTPS, and a verified OpenStatio
 
 Fleet itself is installed only on the hub. Use staging and independent backups first.
 
-The downloadable Fleet 0.9.0-rc.1 has an exact tested OpenStation reference in its [release record](Release-0.9.0-rc.1). The unreleased 0.10.0-alpha.1 source preview additionally needs the saved-window behavior in [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763), or a later released build that contains it. Do not use an unspecified experimental build on production.
+Fleet 0.10.0 needs the saved-window behavior in the exact OpenStation build recorded in its [release record](Release-0.10.0), or a later released build that contains [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763). Do not use an unspecified experimental build on production.
 
 ## Connect
 

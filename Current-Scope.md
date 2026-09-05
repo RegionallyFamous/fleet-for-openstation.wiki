@@ -1,6 +1,6 @@
 # What Fleet can manage
 
-This describes the **unreleased 0.10 preview**, not the older downloadable 0.9 release candidate. Destination WordPress capabilities and advertised REST routes remain authoritative.
+This describes the **current 0.10.0 release**. Destination WordPress capabilities and advertised REST routes remain authoritative.
 
 | Area | Focused workflow | Boundary |
 |---|---|---|

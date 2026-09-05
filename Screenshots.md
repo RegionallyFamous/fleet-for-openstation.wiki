@@ -1,6 +1,6 @@
 # Screenshots
 
-These are real, authenticated captures of the current 0.10.0-alpha.1 preview running inside OpenStation. The Harbor Arts names and content are disposable demonstration data. No Application Password, approval callback, cookie, or private client content appears in the images.
+These are real, authenticated captures of the current 0.10.0 release running inside OpenStation. The Harbor Arts names and content are disposable demonstration data. No Application Password, approval callback, cookie, or private client content appears in the images.
 
 The repository keeps one canonical set under assets/screenshots/; this page embeds those files directly so the README, wiki, and release materials do not drift.
 

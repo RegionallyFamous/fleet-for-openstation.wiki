@@ -14,9 +14,9 @@ Fleet turns one OpenStation install into a desktop for every independent WordPre
 
 ## Current availability
 
-The public download is [0.9.0-rc.1](Release-0.9.0-rc.1), a staging and agency-pilot release candidate. The source tree and current screenshots show the unreleased 0.10.0-alpha.1 reliability preview.
+The current public download is [0.10.0](Release-0.10.0), the newest GitHub release. The source tree, documentation, and screenshots describe that same release.
 
-The preview's saved multi-window behavior passes Fleet's dedicated regression with the OpenStation change in [PR #763](https://github.com/WordPress/openstation/pull/763). That change is not yet part of a released OpenStation build. A completed 48–72-hour run, independent-hosting trials, and agency onboarding pilots also remain launch gates. See the [reliability milestone](Reliability-Milestone) for the exact evidence and boundaries.
+The release's saved multi-window behavior passes Fleet's dedicated regression with the OpenStation change in [PR #763](https://github.com/WordPress/openstation/pull/763). That change is not yet part of a released OpenStation build. Use the exact tested build until an OpenStation release contains it. A completed 48–72-hour run, independent-hosting trials, and agency onboarding pilots remain operational-hardening work. See the [reliability milestone](Reliability-Milestone) for the exact evidence and boundaries.
 
 ## Product and operating guides
 
@@ -34,6 +34,7 @@ The preview's saved multi-window behavior passes Fleet's dedicated regression wi
 - [Reliability milestone](Reliability-Milestone)
 - [September 4 bug hunt](Bug-Hunt-2026-09-04)
 - [Current visual review](Taste-Review-Reliability)
+- [0.10.0 release record](Release-0.10.0)
 - [0.9.0-rc.1 release record](Release-0.9.0-rc.1)
 
 Historical visual reviews remain available in [the first native review](Taste-Review) and [the publishing review](Taste-Review-Publishing).

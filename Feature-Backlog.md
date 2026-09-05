@@ -1,8 +1,8 @@
 # Roadmap — Core APIs only
 
-Publishing review/revision recovery, per-site content views, and supported REST-enabled custom types ship in `0.9.0-rc.1`. The unreleased [0.10 reliability milestone](Reliability-Milestone) adds optional encrypted hub draft recovery, author/featured-media/taxonomy controls, upload, reply/bulk moderation, synchronization diagnostics, and explicit team grants.
+Publishing review/revision recovery, per-site content views, and supported REST-enabled custom types shipped in `0.9.0-rc.1`. The current [0.10.0 release](Release-0.10.0) adds optional encrypted hub draft recovery, author/featured-media/taxonomy controls, upload, reply/bulk moderation, synchronization diagnostics, and explicit team grants.
 
-The remaining proposals are comment-based saved views, a missing-alt-text review queue, configuration comparison, a fleet publishing calendar, and client work summaries. None is included in the current consumer promise. See the [release record](Release-0.9.0-rc.1) for what is downloadable and [Current scope](Current-Scope) for the 0.10 preview.
+The remaining proposals are comment-based saved views, a missing-alt-text review queue, configuration comparison, a fleet publishing calendar, and client work summaries. None is included in the current consumer promise. See the [release record](Release-0.10.0) for what is downloadable and [Current scope](Current-Scope) for the 0.10 release.
 
 The priorities below are product judgments informed by the current implementation and official Core API documentation reviewed September 4, 2026. They need pilot feedback. None requires adding an endpoint to a managed site, an OpenStation PR, or a custom authentication server.
 
@@ -34,15 +34,15 @@ First prove one simple REST-enabled events type and one restricted type. Keep si
 
 **Problem:** A source edit is incomplete when the author still needs another admin screen to set an image or organize the post.
 
-The 0.10 preview adds author, featured-image, categories/tags, and bounded media upload workflows. A missing-alt-text review queue remains proposed. Core exposes those post fields and media metadata. Empty alternative text can be intentional for decorative images; label it “review,” not an automatic accessibility failure. [Post fields](https://developer.wordpress.org/rest-api/reference/posts/), [media fields and upload route](https://developer.wordpress.org/rest-api/reference/media/)
+The 0.10 release adds author, featured-image, categories/tags, and bounded media upload workflows. A missing-alt-text review queue remains proposed. Core exposes those post fields and media metadata. Empty alternative text can be intentional for decorative images; label it “review,” not an automatic accessibility failure. [Post fields](https://developer.wordpress.org/rest-api/reference/posts/), [media fields and upload route](https://developer.wordpress.org/rest-api/reference/media/)
 
 Keep media and taxonomy IDs scoped to their destination site. Validate destination ownership, unsupported fields, pagination, size limits, and partial failures. Do not copy attachment IDs between sites.
 
-## Implemented in 0.10 preview: clear the comment inbox in one sitting
+## Implemented in 0.10: clear the comment inbox in one sitting
 
 **Problem:** Agencies can see work waiting but still lose time replying and moderating one site at a time.
 
-The 0.10 preview adds replies in context and reviewed, bounded bulk moderation. Core supports comment creation with parent/post relationships and comment status updates. [Core comments API](https://developer.wordpress.org/rest-api/reference/comments/)
+The 0.10 release adds replies in context and reviewed, bounded bulk moderation. Core supports comment creation with parent/post relationships and comment status updates. [Core comments API](https://developer.wordpress.org/rest-api/reference/comments/)
 
 Preview exact target sites and comments; preserve per-item outcomes; do not imply atomic changes across sites. A timeout after a reply is an uncertain write, not permission to blindly send the same reply again. Use batching only where the target explicitly supports it.
 

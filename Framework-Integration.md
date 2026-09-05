@@ -1,6 +1,6 @@
 # OpenStation App Framework integration
 
-Fleet 0.9.0-rc.1 was audited against OpenStation commit [`9bac9176b26a6228e3e57c9a7c8f11f586063afd`](https://github.com/WordPress/openstation/tree/9bac9176b26a6228e3e57c9a7c8f11f586063afd). The current 0.10.0-alpha.1 preview was also tested against [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763), exact commit [`a48d37b8bfdc6453056eb9345ff610c396a71e15`](https://github.com/WordPress/openstation/tree/a48d37b8bfdc6453056eb9345ff610c396a71e15), based on released OpenStation 1.1.6. Fleet's saved-instance regression passed with that commit on September 4, 2026.
+Fleet 0.9.0-rc.1 was audited against OpenStation commit [`9bac9176b26a6228e3e57c9a7c8f11f586063afd`](https://github.com/WordPress/openstation/tree/9bac9176b26a6228e3e57c9a7c8f11f586063afd). The current 0.10.0 release was also tested against [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763), exact commit [`a48d37b8bfdc6453056eb9345ff610c396a71e15`](https://github.com/WordPress/openstation/tree/a48d37b8bfdc6453056eb9345ff610c396a71e15), based on released OpenStation 1.1.6. Fleet's saved-instance regression passed with that commit on September 4, 2026.
 
 PR #763 is still open and is not part of a released OpenStation build. These are exact compatibility references, not a guarantee that another package carrying the same version string includes identical framework code.
 
