@@ -22,9 +22,13 @@ The App Framework's in-process WordPress REST helper runs against the **hub**, s
 
 Lists load 12 compact records; opening content fetches raw source. Fresh fingerprints catch intervening edits, including same-second changes, but are not atomic remote locks. Core offers no compare-and-swap content write.
 
-Creation carries a per-user/site request ID. A local lease and one-day attempt marker refuse duplicate/uncertain replays. This is not remote exactly-once delivery: inspect WordPress after an interrupted request before starting another draft.
+Creation carries a per-user/site request ID. A local lease and 14-day attempt marker refuse duplicate/uncertain replays. This is not remote exactly-once delivery: inspect WordPress after an interrupted request before starting another draft.
 
-Unsaved source is held in page/session state, not localStorage or durable autosave. Navigation/unload guards cannot recover a browser crash.
+Unsaved source is held in page/session state, not localStorage. Navigation/unload guards protect normal navigation but cannot recover a browser crash by themselves. When a user explicitly enables recovery, Core Heartbeat sends bounded editor fields to encrypted, generation-bound hub transients; it never creates remote content or replaces a backup.
+
+## Team access
+
+Connections remain owned by one hub administrator. Explicit Reader, Editor, and Operator grants are stored with the connection generation and indexed for the recipient's launcher. Every action and remote request resolves the live grant again, so revocation applies to an already-open window's next request. The remote WordPress site still sees the owner's approved account as the actor; Fleet grants are hub workflow permissions, not new remote identities.
 
 ## Scheduling
 

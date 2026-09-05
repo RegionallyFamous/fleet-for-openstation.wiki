@@ -8,6 +8,8 @@ The hub needs WordPress 7.1+, PHP 8.3+, sodium, HTTPS, and a verified OpenStatio
 
 Fleet itself is installed only on the hub. Use staging and independent backups first.
 
+The downloadable Fleet 0.9.0-rc.1 has an exact tested OpenStation reference in its [release record](Release-0.9.0-rc.1). The unreleased 0.10.0-alpha.1 source preview additionally needs the saved-window behavior in [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763), or a later released build that contains it. Do not use an unspecified experimental build on production.
+
 ## Connect
 
 1. Install OpenStation and Fleet on the hub; open Fleet.
@@ -20,6 +22,8 @@ Fleet itself is installed only on the hub. Use staging and independent backups f
 Approval and installation are separate. A failed installation retains the approved connection and can be retried without issuing another password.
 
 The managed-site window is rendered by the hub App Framework, not embedded remote wp-admin. Installing OpenStation on the managed site makes OpenStation available there too.
+
+![Connect another WordPress site from the Fleet hub](https://raw.githubusercontent.com/RegionallyFamous/fleet-for-openstation/main/assets/screenshots/connect-site.jpg)
 
 ## Repair and disconnect
 

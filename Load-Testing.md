@@ -1,5 +1,7 @@
 # Reproducing the 10 / 20 / 30-site test
 
+This page preserves the original 0.9 Studio measurements. The newer 0.10 work adds distinct-origin MySQL/MariaDB 30/50/100-site fixtures, three-browser coverage, real ZIP upgrades/clone restores and a long-running soak. See [Reliability milestone](Reliability-Milestone) and the repository's `tests/lab/README.md`; do not attribute these historical timings to the new build.
+
 These are real independent WordPress installations, not duplicated cards or mocked connection records. Each has its own SQLite database, administrator, Core REST surface, and Application Password. They share a local HTTPS origin and one Studio PHP server; the hub has a separate server. This measures local integration/scaling, not distributed hosting latency or MySQL performance.
 
 ## Disposable lab

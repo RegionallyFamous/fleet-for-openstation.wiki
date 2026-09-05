@@ -1,10 +1,12 @@
-# Next features — Core APIs only
+# Roadmap — Core APIs only
 
-**Implementation update:** the four reported bugs are fixed, and the first three recommendations are implemented in `0.9.0-rc.1`: publishing review/revision recovery, per-site saved content views, and supported REST-enabled custom types. See the [release record](Release-0.9.0-rc.1) for publication status. The original product rationale below remains useful; autosave, comment-based saved views, media/taxonomy expansion, reply/bulk moderation, and configuration comparison remain proposals.
+Publishing review/revision recovery, per-site content views, and supported REST-enabled custom types ship in `0.9.0-rc.1`. The unreleased [0.10 reliability milestone](Reliability-Milestone) adds optional encrypted hub draft recovery, author/featured-media/taxonomy controls, upload, reply/bulk moderation, synchronization diagnostics, and explicit team grants.
+
+The remaining proposals are comment-based saved views, a missing-alt-text review queue, configuration comparison, a fleet publishing calendar, and client work summaries. None is included in the current consumer promise. See the [release record](Release-0.9.0-rc.1) for what is downloadable and [Current scope](Current-Scope) for the 0.10 preview.
 
 The priorities below are product judgments informed by the current implementation and official Core API documentation reviewed September 4, 2026. They need pilot feedback. None requires adding an endpoint to a managed site, an OpenStation PR, or a custom authentication server.
 
-## 1. Publish with confidence
+## Implemented: publish with confidence
 
 **Problem:** With several client windows open, a correct edit on the wrong site is still a costly mistake.
 
@@ -12,7 +14,7 @@ Add a review step for publishing/scheduling: destination domain, title, status, 
 
 Start with review and revision comparison; pilot recovery next. Never silently create a remote draft just because somebody opened an editor. Keep recovered text editable before applying it.
 
-## 2. Saved work views
+## Implemented: saved content views
 
 **Problem:** Agencies repeat the same morning checks and rebuild the same filters every day.
 
@@ -20,7 +22,7 @@ Save views such as “Harbor Arts pending review,” “Scheduled this week,” 
 
 Acceptance: every row identifies its site, opening it targets the correct site window, stale data is visible, and large fleets do not trigger unbounded requests. Begin with read-only views.
 
-## 3. Manage the content clients actually use
+## Implemented: REST-enabled custom content
 
 **Problem:** “Posts and pages” excludes many agencies' events, portfolios, and other custom content.
 
@@ -28,23 +30,23 @@ Discover REST-enabled post types and their advertised namespace, base route, sup
 
 First prove one simple REST-enabled events type and one restricted type. Keep site ID, type, and record ID together in routing and conflict protection. Do not market generic discovery as complete WooCommerce administration.
 
-## 4. Finish a post without leaving Fleet
+## Partly implemented: finish a post without leaving Fleet
 
 **Problem:** A source edit is incomplete when the author still needs another admin screen to set an image or organize the post.
 
-Add featured-image selection, categories/tags, and a missing-alt-text review queue. Core exposes those post fields and media metadata. Empty alternative text can be intentional for decorative images; label it “review,” not an automatic accessibility failure. Binary uploads can follow after the existing transport supports them safely. [Post fields](https://developer.wordpress.org/rest-api/reference/posts/), [media fields and upload route](https://developer.wordpress.org/rest-api/reference/media/)
+The 0.10 preview adds author, featured-image, categories/tags, and bounded media upload workflows. A missing-alt-text review queue remains proposed. Core exposes those post fields and media metadata. Empty alternative text can be intentional for decorative images; label it “review,” not an automatic accessibility failure. [Post fields](https://developer.wordpress.org/rest-api/reference/posts/), [media fields and upload route](https://developer.wordpress.org/rest-api/reference/media/)
 
-Keep the first increment to existing media and taxonomy assignment. Validate destination ownership, unsupported fields, pagination, and partial failures. Do not copy attachment IDs between sites.
+Keep media and taxonomy IDs scoped to their destination site. Validate destination ownership, unsupported fields, pagination, size limits, and partial failures. Do not copy attachment IDs between sites.
 
-## 5. Clear the comment inbox in one sitting
+## Implemented in 0.10 preview: clear the comment inbox in one sitting
 
 **Problem:** Agencies can see work waiting but still lose time replying and moderating one site at a time.
 
-Add replies in context and reviewed, bounded bulk moderation. Core supports comment creation with parent/post relationships and comment status updates. [Core comments API](https://developer.wordpress.org/rest-api/reference/comments/)
+The 0.10 preview adds replies in context and reviewed, bounded bulk moderation. Core supports comment creation with parent/post relationships and comment status updates. [Core comments API](https://developer.wordpress.org/rest-api/reference/comments/)
 
 Preview exact target sites and comments; preserve per-item outcomes; do not imply atomic changes across sites. A timeout after a reply is an uncertain write, not permission to blindly send the same reply again. Use batching only where the target explicitly supports it.
 
-## 6. Spot configuration drift before a client does
+## Proposed: spot configuration drift before a client does
 
 **Problem:** Small settings changes across a large fleet are easy to overlook.
 
@@ -52,13 +54,13 @@ Let an agency approve a per-site baseline for a small allowlist of Core-exposed 
 
 This is not a backup, malware scanner, or whole-site audit. Do not offer blind “make every site identical” writes. An unavailable API produces unknown/stale status, never a clean bill of health.
 
-## Suggested sequence
+## Remaining sequence
 
-1. Close the safety and truthful-status bugs; rerun the suite and hosting pilot.
-2. Ship publishing review plus saved read-only work views.
-3. Add revision recovery and REST-enabled custom content types.
-4. Expand media/taxonomy editing and comment workflows based on observed agency work.
-5. Add configuration comparison after the freshness/error model is proven.
+1. Complete the current dependency, endurance, hosting, and agency-pilot gates.
+2. Use pilot evidence to decide whether comment-based saved views or the missing-alt review queue removes more daily friction.
+3. Add read-only configuration comparison only after the freshness/error model is proven on independent hosts.
+4. Build a fleet calendar from verified site timezones and scheduled Core content.
+5. Build client work summaries from Fleet's bounded activity log, clearly labeled as Fleet activity rather than a complete WordPress audit.
 
 A fleet calendar is a natural later view of scheduled posts, but it should follow verified timezone behavior rather than become another scheduling implementation. A client work summary could reuse Fleet's activity log, labeled as actions performed through Fleet—not a complete audit of everything done to WordPress.
 

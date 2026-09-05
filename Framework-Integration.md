@@ -1,6 +1,8 @@
 # OpenStation App Framework integration
 
-Audited and locally built trunk commit [`9bac9176b26a6228e3e57c9a7c8f11f586063afd`](https://github.com/WordPress/openstation/tree/9bac9176b26a6228e3e57c9a7c8f11f586063afd), checked September 4, 2026. This is an exact compatibility reference, not a guarantee that any package carrying the same version includes identical framework code.
+Fleet 0.9.0-rc.1 was audited against OpenStation commit [`9bac9176b26a6228e3e57c9a7c8f11f586063afd`](https://github.com/WordPress/openstation/tree/9bac9176b26a6228e3e57c9a7c8f11f586063afd). The current 0.10.0-alpha.1 preview was also tested against [OpenStation PR #763](https://github.com/WordPress/openstation/pull/763), exact commit [`a48d37b8bfdc6453056eb9345ff610c396a71e15`](https://github.com/WordPress/openstation/tree/a48d37b8bfdc6453056eb9345ff610c396a71e15), based on released OpenStation 1.1.6. Fleet's saved-instance regression passed with that commit on September 4, 2026.
+
+PR #763 is still open and is not part of a released OpenStation build. These are exact compatibility references, not a guarantee that another package carrying the same version string includes identical framework code.
 
 | Framework feature | Fleet use |
 |---|---|
@@ -24,11 +26,13 @@ Audited and locally built trunk commit [`9bac9176b26a6228e3e57c9a7c8f11f586063af
 - Presence, AI tools, games, wallpapers, and desktop layout ownership do not serve Fleet's current management workflow. Using every API indiscriminately would add weight rather than integration quality.
 - No polling loop is added to open windows. WP-Cron handles summaries, with explicit user refreshes and framework change notifications.
 
-The experimental dependency remains a launch gate. Cold component-import warnings appeared under load; Fleet now requests its controls through the public loader before markup arrives. Browser tests wait for the framework's actual content-ready/action-complete state, not merely an existing window header. Final candidate verification is recorded in [Load testing](Load-Testing). No OpenStation source patch or PR was made.
+The experimental dependency remains a launch gate. Cold component-import warnings appeared under load; Fleet now requests its controls through the public loader before markup arrives. Browser tests wait for the framework's actual content-ready/action-complete state, not merely an existing window header. Final candidate verification is recorded in [Load testing](Load-Testing).
+
+Fleet CI pins the exact PR #763 commit while the fix is unreleased, then runs a mandatory saved multi-window identity regression. Replace that pin with the released containing commit after upstream merges and publishes the change. Fleet's pass does not replace the OpenStation project's own review, required checks, or release process.
 
 Fleet's own Composer and npm audits were clean. The separate trunk build reported dependency advisories during installation; these were not triaged or changed as part of Fleet work. They are not findings against Fleet's PHP ZIP, but the dependency owner should assess them when choosing a supported public OpenStation build.
 
-Sources: [App Framework contract](https://github.com/WordPress/openstation/blob/9bac9176b26a6228e3e57c9a7c8f11f586063afd/docs/app-framework.md), [JavaScript API](https://github.com/WordPress/openstation/blob/9bac9176b26a6228e3e57c9a7c8f11f586063afd/docs/javascript-reference.md).
+Sources: [App Framework contract](https://github.com/WordPress/openstation/blob/a48d37b8bfdc6453056eb9345ff610c396a71e15/docs/app-framework.md), [JavaScript API](https://github.com/WordPress/openstation/blob/a48d37b8bfdc6453056eb9345ff610c396a71e15/docs/javascript-reference.md).
 
 ## Core health compatibility
 
